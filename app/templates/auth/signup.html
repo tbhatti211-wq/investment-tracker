@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Sign Up — Investment Tracker{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <h1>Create Your Account</h1>
+    <p class="auth-subtitle">Start tracking your investments and get daily AI-powered briefs.</p>
+
+    <!-- ── Banners ─────────────────────────────────────── -->
+
+    {% if signup_success %}
+    <div class="auth-banner auth-banner-success" id="banner-success">
+        <span>Account created successfully! Redirecting you to login…</span>
+        <button class="banner-x" onclick="dismissBanner('banner-success')">✕</button>
+    </div>
+    <script>
+        setTimeout(function () {
+            window.location.href = "{{ url_for('auth.login') }}?new_account=1";
+        }, 2000);
+    </script>
+    {% endif %}
+
+    {% if error_duplicate %}
+    <div class="auth-banner auth-banner-error" id="banner-dup">
+        <span>An account with this email already exists.
+            <a href="{{ url_for('auth.login') }}" class="banner-link">Log In instead →</a>
+        </span>
+        <button class="banner-x" onclick="dismissBanner('banner-dup')">✕</button>
+    </div>
+    {% endif %}
+
+    {% if error %}
+    <div class="auth-banner auth-banner-error" id="banner-error">
+        <span>{{ error }}</span>
+        <button class="banner-x" onclick="dismissBanner('banner-error')">✕</button>
+    </div>
+    {% endif %}
+
+    {% if warning %}
+    <div class="auth-banner auth-banner-warning" id="banner-warn">
+        <span>{{ warning }}</span>
+        <button class="banner-x" onclick="dismissBanner('banner-warn')">✕</button>
+    </div>
+    {% endif %}
+
+    <!-- ── Form ───────────────────────────────────────── -->
+
+    <form method="POST" action="{{ url_for('auth.signup') }}" class="auth-form">
+
+        <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email"
+                   placeholder="you@example.com"
+                   value="{{ email if email is defined else '' }}"
+                   required autocomplete="email">
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password"
+                   placeholder="At least 8 characters"
+                   required autocomplete="new-password">
+        </div>
+
+        <div class="form-group">
+            <label for="confirm_password">Confirm Password</label>
+            <input type="password" id="confirm_password" name="confirm_password"
+                   placeholder="Repeat your password"
+                   required autocomplete="new-password">
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+
+    </form>
+
+    <p class="auth-switch">
+        Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a>
+    </p>
+</div>
+
+<script>
+function dismissBanner(id) {
+    const el = document.getElementById(id);
+    if (el) el.style.display = 'none';
+}
+</script>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Log In — Investment Tracker{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <h1>Welcome Back</h1>
+    <p class="auth-subtitle">Log in to view your portfolio and daily brief.</p>
+
+    <!-- ── Banners ─────────────────────────────────────── -->
+
+    {% if request.args.get('new_account') %}
+    <div class="auth-banner auth-banner-success" id="banner-new">
+        <span>Account created! Please log in to continue.</span>
+        <button class="banner-x" onclick="dismissBanner('banner-new')">✕</button>
+    </div>
+    <script>
+        setTimeout(function () { dismissBanner('banner-new'); }, 3000);
+    </script>
+    {% endif %}
+
+    {% if error %}
+    <div class="auth-banner auth-banner-error" id="banner-error">
+        <span>{{ error }}</span>
+        <button class="banner-x" onclick="dismissBanner('banner-error')">✕</button>
+    </div>
+    {% endif %}
+
+    {% if warning %}
+    <div class="auth-banner auth-banner-warning" id="banner-warn">
+        <span>{{ warning }}</span>
+        <button class="banner-x" onclick="dismissBanner('banner-warn')">✕</button>
+    </div>
+    {% endif %}
+
+    <!-- ── Form ───────────────────────────────────────── -->
+
+    <form method="POST" action="{{ url_for('auth.login') }}" class="auth-form">
+
+        <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email"
+                   placeholder="you@example.com"
+                   required autocomplete="email">
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password"
+                   placeholder="Your password"
+                   required autocomplete="current-password">
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">Log In</button>
+
+    </form>
+
+    <p class="auth-switch">
+        Don't have an account? <a href="{{ url_for('auth.signup') }}">Sign up</a>
+    </p>
+</div>
+
+<script>
+function dismissBanner(id) {
+    const el = document.getElementById(id);
+    if (el) el.style.display = 'none';
+}
+</script>
+{% endblock %}

@@ -1,0 +1,44 @@
+# .gitignore
+# ---------------------------------------------------------
+# Tells Git which files to never track or commit.
+# Protects secrets and keeps the repo clean.
+#
+# Will ignore:
+#   .env               - real credentials
+#   __pycache__/       - Python bytecode
+#   *.pyc              - compiled Python files
+#   .venv/             - virtual environment folder
+#   .DS_Store          - macOS metadata files
+# ---------------------------------------------------------
+
+# Secrets and local environment files
+.env
+.env.*
+!.env.example
+
+# Python cache and build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE and local tooling
+.DS_Store
+.vscode/
+.idea/
+.claude/
+.mcp.json
+
+# Logs
+*.log

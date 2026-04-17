@@ -1,0 +1,16 @@
+# .github/workflows/daily_brief.yml
+# ---------------------------------------------------------
+# GitHub Actions workflow that runs automatically every
+# morning on a cron schedule.
+#
+# What it does:
+#   1. Spins up a Linux runner in the cloud (free tier)
+#   2. Checks out this repository
+#   3. Installs Python and all dependencies
+#   4. Injects secrets (API keys, SMTP credentials) from
+#      GitHub Secrets into the environment
+#   5. Runs: python scheduler/run_scheduler.py
+#
+# Schedule: 8:00 AM EST daily (configurable via cron string)
+# No servers needed — GitHub provides the compute for free.
+# ---------------------------------------------------------

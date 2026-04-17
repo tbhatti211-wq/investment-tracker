@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+
+{% block title %}My Holdings — Investment Tracker{% endblock %}
+
+{% block content %}
+<a href="{{ url_for('dashboard.index') }}" class="back-btn">← Back to Dashboard</a>
+
+<div class="page-header">
+    <h1>My Holdings</h1>
+    <p class="page-subtitle">Track your stocks, crypto, and ETFs.</p>
+</div>
+
+<!-- Add holding form -->
+<div class="card form-card">
+    <h3>Add a Holding</h3>
+    <form method="POST" action="{{ url_for('holdings.add') }}" class="holding-form">
+        <div class="form-row">
+
+            <!-- Ticker + lookup -->
+            <div class="form-group lookup-group">
+                <label for="ticker">Ticker</label>
+                <div class="ticker-input-wrap">
+                    <input type="text" id="ticker" name="ticker"
+                           placeholder="e.g. NVDA" required maxlength="10"
+                           autocomplete="off" style="text-transform:uppercase;">
+                    <button type="button" id="lookup-btn" class="btn btn-secondary btn-sm lookup-btn">
+                        Lookup
+                    </button>
+                </div>
+                <!-- Result line shown after lookup -->
+                <div id="lookup-result" class="lookup-result" style="display:none;"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="asset_type">Type</label>
+                <select id="asset_type" name="asset_type" required>
+                    <option value="">Select…</option>
+                    <option value="stock">Stock</option>
+                    <option value="crypto">Crypto</option>
+                    <option value="ETF">ETF</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="shares" id="shares-label">Shares / Units</label>
+                <input type="number" id="shares" name="shares"
+                       placeholder="e.g. 10" step="any" min="0.000001" required>
+                <span id="crypto-hint" class="field-hint" style="display:none;">
+                    Enter coins held (e.g. 0.09 BTC, not $6,000)
+                </span>
+            </div>
+
+            <div class="form-group">
+                <label for="cost_basis">Cost Basis (per unit, $)</label>
+                <input type="number" id="cost_basis" name="cost_basis"
+                       placeholder="e.g. 450.00" step="any" min="0.000001" required>
+            </div>
+
+            <div class="form-group form-group-btn">
+                <label>&nbsp;</label>
+                <button type="submit" class="btn btn-primary">Add</button>
+            </div>
+
+        </div>
+    </form>
+</div>
+
+<!-- Holdings table -->
+{% if holdings %}
+<div class="card table-card">
+    <table class="holdings-table">
+        <thead>
+            <tr>
+                <th>Ticker</th>
+                <th>Type</th>
+                <th>Shares</th>
+                <th>Cost Basis</th>
+                <th>Total Cost</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for h in holdings %}
+            <tr>
+                <td><strong>{{ h.ticker }}</strong></td>
+                <td><span class="type-badge type-{{ h.asset_type }}">{{ h.asset_type }}</span></td>
+                <td>{{ h.shares | float }}</td>
+                <td>${{ "%.2f" | format(h.cost_basis | float) }}</td>
+                <td>${{ "%.2f" | format(h.shares | float * h.cost_basis | float) }}</td>
+                <td class="actions-cell">
+                    <button class="btn btn-secondary btn-sm" onclick="toggleEdit('{{ h.id }}')">Edit</button>
+                    <form method="POST" action="{{ url_for('holdings.delete') }}" style="display:inline;"
+                          onsubmit="return confirm('Remove {{ h.ticker }}?');">
+                        <input type="hidden" name="holding_id" value="{{ h.id }}">
+                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            <!-- Inline edit row -->
+            <tr id="edit-row-{{ h.id }}" class="edit-row" style="display:none;">
+                <td colspan="6">
+                    <form method="POST" action="{{ url_for('holdings.edit') }}" class="holding-form edit-form">
+                        <input type="hidden" name="holding_id" value="{{ h.id }}">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Ticker</label>
+                                <input type="text" name="ticker" value="{{ h.ticker }}" required maxlength="10">
+                            </div>
+                            <div class="form-group">
+                                <label>Type</label>
+                                <select name="asset_type" required>
+                                    <option value="stock"  {% if h.asset_type == 'stock'  %}selected{% endif %}>Stock</option>
+                                    <option value="crypto" {% if h.asset_type == 'crypto' %}selected{% endif %}>Crypto</option>
+                                    <option value="ETF"    {% if h.asset_type == 'ETF'    %}selected{% endif %}>ETF</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Shares</label>
+                                <input type="number" name="shares" value="{{ h.shares }}" step="any" min="0.000001" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Cost Basis</label>
+                                <input type="number" name="cost_basis" value="{{ h.cost_basis }}" step="any" min="0.000001" required>
+                            </div>
+                            <div class="form-group form-group-btn">
+                                <label>&nbsp;</label>
+                                <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="toggleEdit('{{ h.id }}')">Cancel</button>
+                            </div>
+                        </div>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <p>No holdings yet. Add your first position above.</p>
+</div>
+{% endif %}
+
+<script>
+// ── Toggle inline edit rows ──────────────────────────────
+function toggleEdit(id) {
+    const row = document.getElementById('edit-row-' + id);
+    row.style.display = row.style.display === 'none' ? 'table-row' : 'none';
+}
+
+// ── Crypto label toggle ──────────────────────────────────
+const sharesLabel = document.getElementById('shares-label');
+const cryptoHint  = document.getElementById('crypto-hint');
+const sharesInput = document.getElementById('shares');
+
+assetSelect.addEventListener('change', function() {
+    if (assetSelect.value === 'crypto') {
+        sharesLabel.textContent = 'Units (coins held)';
+        sharesInput.placeholder = 'e.g. 0.09';
+        cryptoHint.style.display = 'block';
+    } else {
+        sharesLabel.textContent = 'Shares / Units';
+        sharesInput.placeholder = 'e.g. 10';
+        cryptoHint.style.display = 'none';
+    }
+});
+
+// ── Ticker lookup ────────────────────────────────────────
+const tickerInput  = document.getElementById('ticker');
+const lookupBtn    = document.getElementById('lookup-btn');
+const resultDiv    = document.getElementById('lookup-result');
+const assetSelect  = document.getElementById('asset_type');
+const costInput    = document.getElementById('cost_basis');
+
+function showResult(msg, type) {
+    // type: 'success' | 'error' | 'loading'
+    resultDiv.style.display = 'block';
+    resultDiv.className = 'lookup-result lookup-' + type;
+    resultDiv.innerHTML = msg;
+}
+
+function clearResult() {
+    resultDiv.style.display = 'none';
+    resultDiv.className = 'lookup-result';
+    resultDiv.innerHTML = '';
+}
+
+function doLookup() {
+    const ticker = tickerInput.value.trim().toUpperCase();
+    if (!ticker) return;
+
+    showResult('Looking up <strong>' + ticker + '</strong>…', 'loading');
+    lookupBtn.disabled = true;
+
+    fetch('/holdings/lookup?ticker=' + encodeURIComponent(ticker))
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            lookupBtn.disabled = false;
+
+            if (data.valid) {
+                // Auto-fill asset type only if not already set to crypto by user
+                if (assetSelect.value !== 'crypto') {
+                    assetSelect.value = data.asset_type;
+                    assetSelect.dispatchEvent(new Event('change'));
+                }
+
+                // Suggest current price in cost basis if field is empty
+                if (!costInput.value) {
+                    costInput.value = data.current_price;
+                }
+
+                showResult(
+                    '<span class="lookup-name">' + data.company_name + '</span>' +
+                    ' &mdash; <span class="lookup-price">$' + data.current_price.toLocaleString() + '</span>' +
+                    ' &mdash; <span class="lookup-type">' + data.asset_type.toUpperCase() + '</span>',
+                    'success'
+                );
+            } else {
+                // Clear any auto-fills from a previous valid lookup
+                assetSelect.value = '';
+                showResult(data.error || 'Ticker not found. Please check the symbol.', 'error');
+            }
+        })
+        .catch(function() {
+            lookupBtn.disabled = false;
+            showResult('Lookup failed. Please try again.', 'error');
+        });
+}
+
+// Trigger on button click
+lookupBtn.addEventListener('click', doLookup);
+
+// Trigger on blur (tab away / click out)
+tickerInput.addEventListener('blur', function() {
+    if (tickerInput.value.trim()) doLookup();
+});
+
+// Clear result when user starts retyping
+tickerInput.addEventListener('input', function() {
+    clearResult();
+    if (!costInput.dataset.manuallySet) costInput.value = '';
+});
+
+// Mark cost basis as manually set if user types in it directly
+costInput.addEventListener('input', function() {
+    costInput.dataset.manuallySet = '1';
+});
+costInput.addEventListener('focus', function() {
+    delete costInput.dataset.manuallySet;
+});
+</script>
+{% endblock %}

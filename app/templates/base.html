@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Investment Tracker{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+<body>
+
+    <!-- Navigation bar -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <a href="{{ url_for('auth.index') }}">Investment Tracker</a>
+        </div>
+        <div class="nav-links">
+            {% if session.get('user') %}
+                <span class="nav-email">{{ session['user']['email'] }}</span>
+                <a href="{{ url_for('dashboard.index') }}">Dashboard</a>
+                <a href="{{ url_for('auth.logout') }}">Log Out</a>
+            {% else %}
+                <a href="{{ url_for('auth.login') }}">Log In</a>
+                <a href="{{ url_for('auth.signup') }}">Sign Up</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <!-- Flash messages -->
+    <div class="flash-messages" id="flash-messages">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="flash flash-{{ category }}" id="flash-{{ loop.index }}">
+                    <span>{{ message }}</span>
+                    <button class="flash-x" onclick="this.parentElement.style.display='none'">✕</button>
+                </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+    <script>
+        // Auto-dismiss success flashes after 3 seconds
+        document.querySelectorAll('.flash-success').forEach(function(el) {
+            setTimeout(function() { el.style.display = 'none'; }, 3000);
+        });
+    </script>
+
+    <!-- Main content — child templates inject here -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

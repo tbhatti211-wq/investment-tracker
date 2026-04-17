@@ -1,0 +1,13 @@
+# requirements.txt
+# ---------------------------------------------------------
+# All Python packages this project depends on.
+# Install everything with: pip install -r requirements.txt
+#
+# Will include:
+#   flask              - web framework
+#   supabase           - Supabase Python client
+#   anthropic          - Claude API client
+#   python-dotenv      - loads .env files
+#   requests           - HTTP calls to market data APIs
+#   gunicorn           - production WSGI server
+# ---------------------------------------------------------
